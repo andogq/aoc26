@@ -1,0 +1,124 @@
+use std::{
+    fmt::Display,
+    io::{Read, Seek, Write},
+    path::PathBuf,
+    process::ExitCode,
+    str::FromStr,
+};
+
+mod macros;
+
+days! {
+    day01,
+}
+
+fn print_usage(binary: impl Display) {
+    eprintln!("Usage: {binary} <command>");
+    eprintln!("Commands:");
+    eprintln!("  create <day> - Create a new day");
+    eprintln!("  run <day> - Run a day");
+}
+
+fn create(day_number: usize) -> ExitCode {
+    const TEMPLATE: &str = include_str!("dayxx.rs.tmpl");
+
+    let day_str = format!("day{day_number:02}");
+    let contents = TEMPLATE.replacen("__DAY__", &day_str, 1);
+    let path = PathBuf::from_str(file!())
+        .unwrap()
+        .with_file_name(format!("{day_str}.rs"));
+
+    if std::fs::exists(&path).unwrap() {
+        eprintln!(
+            "File already exists, refusing to overwrite: {}",
+            path.display()
+        );
+        return ExitCode::FAILURE;
+    }
+
+    println!("Writing {}", path.display());
+    std::fs::write(&path, contents).unwrap();
+
+    const MAIN_RS_PATH: &str = file!();
+
+    let new_days = format!("{__INTERNAL__STRINGIFIED_DAYS_INPUT}\n    {day_str},");
+    {
+        let mut main_rs = std::fs::File::options()
+            .read(true)
+            .write(true)
+            .open(MAIN_RS_PATH)
+            .unwrap();
+        let mut contents = String::new();
+        main_rs.read_to_string(&mut contents).unwrap();
+        main_rs.rewind().unwrap();
+        contents = contents.replace(__INTERNAL__STRINGIFIED_DAYS_INPUT, &new_days);
+        write!(main_rs, "{contents}").unwrap();
+    }
+    println!("Successfully updated main.rs");
+
+    ExitCode::SUCCESS
+}
+
+fn run(day_number: usize) -> ExitCode {
+    let Some(day) = DAYS.get(day_number - 1) else {
+        eprintln!("Unknown day: {day_number}");
+        return ExitCode::FAILURE;
+    };
+
+    println!("Attempting day {day_number}");
+
+    println!();
+    println!("Starting part 1:");
+    let part1_solution = (day.part1)(day.puzzle);
+    println!("Day {day_number} part 1 solution: {part1_solution}");
+
+    println!();
+    println!("Starting part 1:");
+    let part2_solution = (day.part2)(day.puzzle);
+    println!("Day {day_number} part 2 solution: {part2_solution}");
+
+    println!();
+    println!("Day {day_number} answers:");
+    println!("  Part 1: {part1_solution}");
+    println!("  Part 2: {part2_solution}");
+    println!();
+
+    ExitCode::SUCCESS
+}
+
+fn main() -> ExitCode {
+    let mut args = std::env::args();
+    let binary = args.next().unwrap();
+
+    let Some(command) = args.next() else {
+        print_usage(binary);
+        return ExitCode::FAILURE;
+    };
+
+    match command.as_ref() {
+        "create" => {
+            let Some(day) = args.next().and_then(|day| day.parse().ok()) else {
+                eprintln!("Invalid or missing value for <day>");
+                eprintln!();
+                print_usage(binary);
+                return ExitCode::FAILURE;
+            };
+            create(day)
+        }
+        "run" => {
+            let Some(day) = args.next().and_then(|day| day.parse().ok()) else {
+                eprintln!("Invalid or missing value for <day>");
+                eprintln!();
+                print_usage(binary);
+                return ExitCode::FAILURE;
+            };
+            run(day)
+        }
+        command => {
+            eprintln!("Unknown command: {command}");
+            eprintln!();
+            print_usage(binary);
+            ExitCode::FAILURE
+        }
+    }
+}
