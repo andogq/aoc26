@@ -10,6 +10,7 @@ mod macros;
 
 days! {
     day01,
+    day02,
 }
 
 fn print_usage(binary: impl Display) {
@@ -73,7 +74,7 @@ fn run(day_number: usize) -> ExitCode {
     println!("Day {day_number} part 1 solution: {part1_solution}");
 
     println!();
-    println!("Starting part 1:");
+    println!("Starting part 2:");
     let part2_solution = (day.part2)(day.puzzle);
     println!("Day {day_number} part 2 solution: {part2_solution}");
 
