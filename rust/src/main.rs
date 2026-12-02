@@ -8,10 +8,7 @@ use std::{
 
 mod macros;
 
-days! {
-    day01,
-    day02,
-}
+days! { day01, day02 }
 
 fn print_usage(binary: impl Display) {
     eprintln!("Usage: {binary} <command>");
@@ -43,7 +40,7 @@ fn create(day_number: usize) -> ExitCode {
 
     const MAIN_RS_PATH: &str = file!();
 
-    let new_days = format!("{__INTERNAL__STRINGIFIED_DAYS_INPUT}\n    {day_str},");
+    let new_days = format!("{__INTERNAL__STRINGIFIED_DAYS_INPUT}, {day_str}");
     {
         let mut main_rs = std::fs::File::options()
             .read(true)
@@ -53,6 +50,10 @@ fn create(day_number: usize) -> ExitCode {
         let mut contents = String::new();
         main_rs.read_to_string(&mut contents).unwrap();
         main_rs.rewind().unwrap();
+        if !contents.find(__INTERNAL__STRINGIFIED_DAYS_INPUT).is_some() {
+            eprintln!("unable to inject day mod into main.rs");
+            return ExitCode::FAILURE;
+        }
         contents = contents.replace(__INTERNAL__STRINGIFIED_DAYS_INPUT, &new_days);
         write!(main_rs, "{contents}").unwrap();
     }
@@ -91,6 +92,7 @@ fn run(day_number: usize) -> ExitCode {
 fn main() -> ExitCode {
     let mut args = std::env::args();
     let binary = args.next().unwrap();
+    dbg!(__INTERNAL__STRINGIFIED_DAYS_INPUT);
 
     let Some(command) = args.next() else {
         print_usage(binary);
