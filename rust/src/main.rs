@@ -16,8 +16,9 @@ days! {
 fn print_usage(binary: impl Display) {
     eprintln!("Usage: {binary} <command>");
     eprintln!("Commands:");
+    eprintln!("  <day> - Run a day");
+    eprintln!("  all - Run all days");
     eprintln!("  create <day> - Create a new day");
-    eprintln!("  run <day> - Run a day");
 }
 
 fn create(day_number: usize) -> ExitCode {
@@ -106,14 +107,14 @@ fn main() -> ExitCode {
             };
             create(day)
         }
-        "run" => {
-            let Some(day) = args.next().and_then(|day| day.parse().ok()) else {
-                eprintln!("Invalid or missing value for <day>");
-                eprintln!();
-                print_usage(binary);
-                return ExitCode::FAILURE;
-            };
-            run(day)
+        day if let Ok(day) = day.parse() => run(day),
+        "all" => {
+            for day in 1..=DAYS.len() {
+                let ExitCode::SUCCESS = run(day) else {
+                    return ExitCode::FAILURE;
+                };
+            }
+            ExitCode::SUCCESS
         }
         command => {
             eprintln!("Unknown command: {command}");

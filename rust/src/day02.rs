@@ -58,17 +58,24 @@ pub fn part2(input: &str) -> usize {
 
 #[cfg(test)]
 mod test {
-    const SAMPLE_INPUT: &str = crate::puzzle_sample!(day02);
+    use rstest::rstest;
 
-    #[test]
-    fn part1() {
-        let answer = super::part1(SAMPLE_INPUT);
-        assert_eq!(answer, 11);
+    #[rstest]
+    #[case("obbvb", 16)]
+    #[case("roygbv", 11)]
+    #[case("vbgyor", 30)]
+    #[case("vvvvvv", 35)]
+    fn part1(#[case] input: &str, #[case] expected: usize) {
+        let answer = super::part1(input);
+        assert_eq!(answer, expected);
     }
 
-    #[test]
-    fn part2() {
-        let answer = super::part2(SAMPLE_INPUT);
-        assert_eq!(answer, 103);
+    #[rstest]
+    #[case("rybryb", 32)]
+    #[case("groovyyoyo", 55)]
+    #[case("roygbvroygbvroygbv", 103)]
+    fn part2(#[case] input: &str, #[case] expected: usize) {
+        let answer = super::part2(input);
+        assert_eq!(answer, expected);
     }
 }

@@ -29,10 +29,3 @@ macro_rules! days {
         const __INTERNAL__STRINGIFIED_DAYS_INPUT: &str = stringify!($($input)*);
     };
 }
-
-#[macro_export]
-macro_rules! puzzle_sample {
-    ($day:ident) => {
-        include_str!(concat!("../../data/", stringify!($day), ".sample.txt"))
-    };
-}

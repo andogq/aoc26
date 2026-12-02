@@ -11,11 +11,7 @@ pub fn part1(input: &str) -> usize {
         .into_iter()
         .collect::<Vec<_>>();
     ids.sort_unstable_by_key(|(_, count)| *count);
-    ids.into_iter()
-        .rev()
-        .take(3)
-        .map(|(num, _)| dbg!(num))
-        .product()
+    ids.into_iter().rev().take(3).map(|(num, _)| num).product()
 }
 
 pub fn part2(input: &str) -> usize {
@@ -29,22 +25,46 @@ pub fn part2(input: &str) -> usize {
         .into_iter()
         .collect::<Vec<_>>();
     ids.sort_unstable_by_key(|(_, count)| *count);
-    ids.into_iter().take(3).map(|(num, _)| dbg!(num)).product()
+    ids.into_iter().take(3).map(|(num, _)| num).product()
 }
 
 #[cfg(test)]
 mod test {
-    const SAMPLE_INPUT: &str = crate::puzzle_sample!(day01);
+    use rstest::rstest;
 
-    #[test]
-    fn part1() {
-        let answer = super::part1(SAMPLE_INPUT);
-        assert_eq!(answer, 186276);
+    const SAMPLE_INPUT: &str = "57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76";
+
+    #[rstest]
+    #[case(SAMPLE_INPUT, 186276)]
+    fn part1(#[case] input: &str, #[case] expected: usize) {
+        let answer = super::part1(input);
+        assert_eq!(answer, expected);
     }
 
-    #[test]
-    fn part2() {
-        let answer = super::part2(SAMPLE_INPUT);
-        assert_eq!(answer, 193050);
+    #[rstest]
+    #[case(SAMPLE_INPUT, 193050)]
+    fn part2(#[case] input: &str, #[case] expected: usize) {
+        let answer = super::part2(input);
+        assert_eq!(answer, expected);
     }
 }
