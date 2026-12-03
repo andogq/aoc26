@@ -14,15 +14,15 @@ mod test {
 
     #[rstest]
     #[case(SAMPLE_INPUT, 0)]
-    fn part1(#[case] input: str, #[case] expected: usize) {
+    fn part1(#[case] input: &str, #[case] expected: usize) {
         let answer = super::part1(input);
         assert_eq!(answer, expected);
     }
 
     #[rstest]
     #[case(SAMPLE_INPUT, 0)]
-    fn part2(#[case] input: str, #[case] expected: usize) {
-        let answer = super::part1(input);
+    fn part2(#[case] input: &str, #[case] expected: usize) {
+        let answer = super::part2(input);
         assert_eq!(answer, expected);
     }
 }

@@ -8,7 +8,7 @@ use std::{
 
 mod macros;
 
-days! { day01, day02 }
+days! { day01, day02, day03 }
 
 fn print_usage(binary: impl Display) {
     eprintln!("Usage: {binary} <command>");
