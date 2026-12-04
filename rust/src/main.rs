@@ -8,7 +8,7 @@ use std::{
 
 mod macros;
 
-days! { day01, day02, day03 }
+days! { day01, day02, day03, day04 }
 
 fn print_usage(binary: impl Display) {
     eprintln!("Usage: {binary} <command>");
@@ -92,7 +92,6 @@ fn run(day_number: usize) -> ExitCode {
 fn main() -> ExitCode {
     let mut args = std::env::args();
     let binary = args.next().unwrap();
-    dbg!(__INTERNAL__STRINGIFIED_DAYS_INPUT);
 
     let Some(command) = args.next() else {
         print_usage(binary);
