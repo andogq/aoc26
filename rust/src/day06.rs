@@ -1,4 +1,3 @@
-// 47,59
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 pub fn part1(input: &str) -> usize {
@@ -87,82 +86,137 @@ pub fn part2(input: &str) -> usize {
             connections
         });
 
-    fn find_point(
-        connections: &BTreeMap<usize, BTreeSet<usize>>,
-        anchors: impl Iterator<Item = ((usize, usize), usize)>,
-        target: usize,
-    ) -> Vec<(usize, usize)> {
-        let mut candidates = BTreeMap::<(usize, usize), usize>::new();
+    let (size, x_edge, y_edge) = {
+        let mut corners = connections
+            .iter()
+            .filter(|(_, connections)| connections.len() == 2)
+            .map(|(id, _)| *id);
+        let origin = corners.next().unwrap();
 
-        for ((x, y), anchor) in anchors {
-            let target_distance = {
-                let mut search = VecDeque::from_iter([(anchor, 0usize)]);
-                let mut visited = BTreeSet::new();
-                let mut target_distance = None;
-                while let Some((point, distance)) = search.pop_front() {
-                    if point == target {
-                        target_distance = Some(target_distance.unwrap_or(distance).min(distance));
-                    }
+        let mut next_points = connections
+            .get(&origin)
+            .unwrap()
+            .iter()
+            .filter(|id| connections.get(*id).unwrap().len() == 3)
+            .cloned();
+        let mut x_point = next_points.next().unwrap();
+        let mut y_point = next_points.next().unwrap();
 
-                    if visited.contains(&point) {
-                        continue;
-                    }
+        let mut x_edge = vec![(origin, 0)];
+        let mut y_edge = vec![(origin, 0)];
 
-                    visited.insert(point);
+        // Trace the edges.
+        let mut distance = 1usize;
+        loop {
+            x_edge.push((x_point, distance));
+            y_edge.push((y_point, distance));
 
-                    search.extend(
-                        connections
-                            .get(&point)
-                            .unwrap()
-                            .iter()
-                            .cloned()
-                            .map(|neighbour| (neighbour, distance + 1)),
-                    );
-                }
-                target_distance.unwrap()
-            };
-            (0..=target_distance)
-                .map(|dx| (dx as isize, (target_distance - dx) as isize))
-                .flat_map(|(dx, dy)| [(dx, dy), (-dx, dy), (dx, -dy), (-dx, -dy)])
-                .flat_map(|(dx, dy)| Some((x.checked_add_signed(dx)?, y.checked_add_signed(dy)?)))
-                .collect::<BTreeSet<_>>()
-                .into_iter()
-                .for_each(|coordinate| {
-                    *candidates.entry(coordinate).or_default() += 1;
-                });
-        }
-        candidates
-            .into_iter()
-            .filter(|(_, matches)| *matches == ANCHORS.len())
-            .map(|(coordinate, _)| coordinate)
-            .collect()
-    }
+            let x_connections = connections.get(&x_point).unwrap();
+            let y_connections = connections.get(&y_point).unwrap();
 
-    let mut anchors = ANCHORS.iter().cloned().zip(1usize..).collect::<Vec<_>>();
-    let mut search = connections.keys().cloned().collect::<VecDeque<_>>();
-    let mut matches = vec![];
-    while let Some(point) = search.pop_front() {
-        let candidates = find_point(&connections, anchors.iter().cloned(), point);
-        if candidates.len() == 1 {
-            anchors.push((candidates[0], point));
-
-            matches = find_point(&connections, anchors.iter().cloned(), TARGET);
-            if matches.len() == 1 {
+            if x_connections.len() == 2 || y_connections.len() == 2 {
+                assert_eq!(x_connections.len(), y_connections.len());
                 break;
             }
-        } else {
-            search.push_back(point);
+
+            let x_candidate = x_connections
+                .iter()
+                .cloned()
+                .filter(|id| !x_edge.iter().any(|(p, _)| id == p))
+                .find(|id| connections.get(id).unwrap().len() < 4);
+            let y_candidate = y_connections
+                .iter()
+                .cloned()
+                .filter(|id| !y_edge.iter().any(|(p, _)| id == p))
+                .find(|id| connections.get(id).unwrap().len() < 4);
+
+            if x_candidate.is_none() && y_candidate.is_none() {
+                break;
+            }
+
+            x_point = x_candidate.unwrap();
+            y_point = y_candidate.unwrap();
+
+            distance += 1;
         }
+
+        (distance + 1, x_edge, y_edge)
+    };
+
+    let targets: BTreeMap<_, _> = vec![1, 2, 3, TARGET]
+        .into_iter()
+        .map(|target| {
+            let [x, y] = [&x_edge, &y_edge].map(|edge| {
+                edge.iter()
+                    .min_by_key(|(edge_point, _)| {
+                        let mut search = VecDeque::from_iter([(*edge_point, 0)]);
+                        let mut visited = BTreeSet::new();
+                        while let Some((point, distance)) = search.pop_front() {
+                            if point == target {
+                                return distance;
+                            }
+
+                            if visited.contains(&point) {
+                                continue;
+                            }
+
+                            visited.insert(point);
+
+                            search.extend(
+                                connections
+                                    .get(&point)
+                                    .unwrap()
+                                    .iter()
+                                    .cloned()
+                                    .filter(|connection| !visited.contains(connection))
+                                    .map(|connection| (connection, distance + 1)),
+                            );
+                        }
+                        panic!("couldn't find point")
+                    })
+                    .map(|(_, distance)| distance)
+                    .cloned()
+                    .unwrap()
+            });
+
+            (target, (x, y))
+        })
+        .collect();
+
+    // Determine the coordinate system.
+    let mut coords = (1usize..)
+        .zip(ANCHORS)
+        .map(|(id, pos)| (pos, targets.get(&id).cloned().unwrap()));
+
+    let a = coords.next().unwrap();
+    let b = coords.next().unwrap();
+
+    let real_v = (
+        b.0.0.checked_signed_diff(a.0.0).unwrap(),
+        b.0.1.checked_signed_diff(a.0.1).unwrap(),
+    );
+    let fake_v = (
+        b.1.0.checked_signed_diff(a.1.0).unwrap(),
+        b.1.1.checked_signed_diff(a.1.1).unwrap(),
+    );
+
+    let target_coords = targets.get(&TARGET).cloned().unwrap();
+    let mut a_to_target = (
+        target_coords.0.checked_signed_diff(a.1.0).unwrap(),
+        target_coords.1.checked_signed_diff(a.1.1).unwrap(),
+    );
+
+    if real_v.0 == -fake_v.0 {
+        a_to_target.0 = -a_to_target.0;
     }
-    dbg!(&anchors);
+    if real_v.1 == -fake_v.1 {
+        a_to_target.1 = -a_to_target.1;
+    }
 
-    // Find distance from each anchor to target.
-    // For each anchor, calculate coordinates matching that distance.
-    // Location is the overlap.
-    dbg!(&matches);
-    assert_eq!(matches.len(), 1);
-
-    let (x, y) = matches[0];
+    let (x, y) = (
+        a.0.0.checked_add_signed(a_to_target.0).unwrap(),
+        a.0.1.checked_add_signed(a_to_target.1).unwrap(),
+    );
 
     x * 100 + y
 }
