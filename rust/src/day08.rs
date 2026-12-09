@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-pub fn part1(input: &str) -> usize {
+pub fn part1(input: &str) -> String {
     let mut lines = input
         .trim()
         .lines()
@@ -23,10 +23,7 @@ pub fn part1(input: &str) -> usize {
         i += 1;
     }
 
-    let answer = &seed[start - 1..start - 1 + length];
-    // assert_eq!(answer, "dceacbed");
-
-    0
+    seed[start - 1..start - 1 + length].to_string()
 }
 
 fn get_password_char(cache: &mut BTreeMap<usize, char>, seed: &str, start: usize) -> char {
@@ -55,7 +52,7 @@ fn get_password_char(cache: &mut BTreeMap<usize, char>, seed: &str, start: usize
     answer
 }
 
-pub fn part2(input: &str) -> usize {
+pub fn part2(input: &str) -> String {
     let mut lines = input
         .trim()
         .lines()
@@ -66,17 +63,15 @@ pub fn part2(input: &str) -> usize {
 
     let mut cache = BTreeMap::new();
 
-    let answer = (0..length)
+    (0..length)
         .map(|i| get_password_char(&mut cache, seed, start + i))
-        .collect::<String>();
-
-    assert_eq!(answer, "edebcaac");
-
-    0
+        .collect()
 }
 
 #[cfg(test)]
 mod test {
+    use std::collections::BTreeMap;
+
     use rstest::rstest;
 
     const SAMPLE_INPUT: &str = "Seed: abcde
@@ -84,15 +79,15 @@ Password start: 60
 Password length: 8";
 
     #[rstest]
-    #[case(SAMPLE_INPUT, 0)]
-    fn part1(#[case] input: &str, #[case] expected: usize) {
+    #[case(SAMPLE_INPUT, "dceacbed")]
+    fn part1(#[case] input: &str, #[case] expected: &str) {
         let answer = super::part1(input);
         assert_eq!(answer, expected);
     }
 
     #[rstest]
-    #[case(SAMPLE_INPUT, 0)]
-    fn part2(#[case] input: &str, #[case] expected: usize) {
+    #[case(SAMPLE_INPUT, "edebcaac")]
+    fn part2(#[case] input: &str, #[case] expected: &str) {
         let answer = super::part2(input);
         assert_eq!(answer, expected);
     }
@@ -105,6 +100,9 @@ Password length: 8";
     #[case(10, 'c')]
     #[case(100000000000060 - 1, 'e')]
     fn char(#[case] start: usize, #[case] expected: char) {
-        assert_eq!(super::get_password_char("abcde", start), expected);
+        assert_eq!(
+            super::get_password_char(&mut BTreeMap::new(), "abcde", start),
+            expected
+        );
     }
 }

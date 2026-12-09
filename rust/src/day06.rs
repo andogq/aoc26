@@ -39,7 +39,7 @@ pub fn part1(input: &str) -> usize {
     *connections.keys().next().unwrap()
 }
 
-pub fn part2(input: &str) -> usize {
+pub fn part2(input: &str) -> (usize, usize) {
     #[cfg(not(test))]
     const ANCHORS: [(usize, usize); 3] = [(47, 30), (29, 59), (56, 35)];
     #[cfg(test)]
@@ -213,12 +213,10 @@ pub fn part2(input: &str) -> usize {
         a_to_target.1 = -a_to_target.1;
     }
 
-    let (x, y) = (
+    (
         a.0.0.checked_add_signed(a_to_target.0).unwrap(),
         a.0.1.checked_add_signed(a_to_target.1).unwrap(),
-    );
-
-    x * 100 + y
+    )
 }
 
 #[cfg(test)]
@@ -241,8 +239,8 @@ mod test {
     }
 
     #[rstest]
-    #[case(SAMPLE_INPUT, 1222)]
-    fn part2(#[case] input: &str, #[case] expected: usize) {
+    #[case(SAMPLE_INPUT, (12, 22))]
+    fn part2(#[case] input: &str, #[case] expected: (usize, usize)) {
         let answer = super::part2(input);
         assert_eq!(answer, expected);
     }

@@ -7,7 +7,7 @@ enum Instruction<'s> {
     Between(&'s str, &'s str),
 }
 
-pub fn part1(input: &str) -> usize {
+pub fn part1(input: &str) -> (usize, usize) {
     let mut instructions: Vec<_> = input
         .trim()
         .lines()
@@ -86,11 +86,10 @@ pub fn part1(input: &str) -> usize {
         std::mem::swap(&mut instructions, &mut retry);
     }
 
-    let (x, y) = locations.get("SHOVEL").unwrap();
-    x * 10usize.pow(5) + y
+    *locations.get("SHOVEL").unwrap()
 }
 
-pub fn part2(input: &str) -> usize {
+pub fn part2(input: &str) -> (usize, usize) {
     let compressed_rows: Vec<_> = input
         .trim()
         .lines()
@@ -208,9 +207,7 @@ pub fn part2(input: &str) -> usize {
         .iter()
         .skip(x_row.len() - 2)
         .map(|n| n.round() as usize);
-    let x = values.next().unwrap();
-    let y = values.next().unwrap();
-    x * 10usize.pow(5) + y
+    (values.next().unwrap(), values.next().unwrap())
 }
 
 #[cfg(test)]
@@ -227,16 +224,9 @@ F is at 9960,13817
 D is between E and B";
 
     #[rstest]
-    #[case(SAMPLE_INPUT, 10185_13797)]
-    fn part1(#[case] input: &str, #[case] expected: usize) {
+    #[case(SAMPLE_INPUT, (10185,13797))]
+    fn part1(#[case] input: &str, #[case] expected: (usize, usize)) {
         let answer = super::part1(input);
-        assert_eq!(answer, expected);
-    }
-
-    #[rstest]
-    #[case(SAMPLE_INPUT, 0)]
-    fn part2(#[case] input: &str, #[case] expected: usize) {
-        let answer = super::part2(input);
         assert_eq!(answer, expected);
     }
 }

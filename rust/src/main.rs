@@ -10,6 +10,26 @@ mod macros;
 
 days! { day01, day02, day03, day04, day05, day06, day07, day08 }
 
+trait Output {
+    fn present(self) -> String;
+}
+impl Output for usize {
+    fn present(self) -> String {
+        self.to_string()
+    }
+}
+impl Output for (usize, usize) {
+    fn present(self) -> String {
+        let (x, y) = self;
+        format!("{x},{y}")
+    }
+}
+impl Output for String {
+    fn present(self) -> String {
+        self
+    }
+}
+
 fn print_usage(binary: impl Display) {
     eprintln!("Usage: {binary} <command>");
     eprintln!("Commands:");
