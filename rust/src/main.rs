@@ -8,12 +8,17 @@ use std::{
 
 mod macros;
 
-days! { day01, day02, day03, day04, day05, day06, day07, day08, day09, day10 }
+days! { day01, day02, day03, day04, day05, day06, day07, day08, day09, day10, day11 }
 
 trait Output {
     fn present(self) -> String;
 }
 impl Output for usize {
+    fn present(self) -> String {
+        self.to_string()
+    }
+}
+impl Output for isize {
     fn present(self) -> String {
         self.to_string()
     }
